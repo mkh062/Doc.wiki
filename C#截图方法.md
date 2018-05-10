@@ -10,15 +10,18 @@
 
 效果入下图示：
 
+![](https://pic002.cnblogs.com/img/zzy0471/201009/2010090412502948.jpg)
+
+![](https://pic002.cnblogs.com/img/zzy0471/201009/2010090412510696.jpg)
+
+![](https://pic002.cnblogs.com/img/zzy0471/201009/2010090412554175.jpg)
  
 
 实现方法概述
 全屏截图
-
-/// <summary>
-/// 获取全屏截图
-/// </summary>
-/// <returns>截图</returns>
+<pre><code>
+// 获取全屏截图
+// <returns>截图</returns>
 publicImage GetFullScreenImage()
 {
     Imageimage = new Bitmap(Screen.PrimaryScreen.Bounds.Width, Screen.PrimaryScreen.Bounds.Height);
@@ -26,11 +29,13 @@ publicImage GetFullScreenImage()
     g.CopyFromScreen(new Point(0, 0), new Point(0, 0), Screen.PrimaryScreen.Bounds.Size);
     returnimage;
 }
+</code></pre>
 
 区域截图
 
 将Form设置为半透明状态，用户移动、拖拽窗体，选择区域后双击截图，Esc或鼠标右键退出。主要代码如下：
-	
+
+<pre><cord>	
 //双击获取截图
 privatevoid GetScreenImage()
 {
@@ -39,39 +44,52 @@ privatevoid GetScreenImage()
     g.CopyFromScreen(this.Location, new Point(0, 0), new Size(this.Width, this.Height));
     this.DialogResult= DialogResult.OK;
 }
+</code></pre>
 
 窗体截取
 1,根据鼠标位置获取目标窗体句柄
+<pre><cord>
 [DllImport("user32.dll")]
 public static extern IntPtr WindowFromPoint(Pointpoint);
+</code></pre>
 2,绘制窗体外边框，使用户知道现在要截取的窗体
 
 调用gdi32.dll里面的方法绘制边框，代码较多，请参见源码
+
 3,截图
 
 根据得到窗体的句柄通过如下方法获得窗体的位置和大小
 	
+<pre><cord>
 [DllImport("user32.dll")]
- public static extern bool GetWindowRect(IntPtrhWnd, ref RECTlpRect);
+public static extern bool GetWindowRect(IntPtrhWnd, ref RECTlpRect);
+</code></pre>
 
 被选择的窗体可能不是最前端的窗体，为了完整截取窗体，在截取之前，先把窗体通过以下方法设置为最前端窗体
+<pre><cord>
 [DllImport("user32.dll")]
- public static extern bool SetForegroundWindow(IntPtr hWnd);
-
+public static extern bool SetForegroundWindow(IntPtr hWnd);
+</code></pre>
 截图方法与其他两种截图方法一样，都是用Graphics类的CopyFromScreen方法完成的
 组件使用方法
 
 ScreenShot类中封装了3个方法分别用于全屏截取、区域截取和窗体截取，使用方法如下：
+
 1,全屏截取
+<pre><cord>
 _image= _screenShot.GetFullScreenImage();
+</code></pre>
 
 2,区域截取
 	
+<pre><cord>
 _image= _screenShot.GetRangeImage();
+</code></pre>
 
 3,窗体截取
 
 需要添加一个事件：AfterCapture，然后再调用OpenWindowImageCaptureForm方法。在事件参数里得到Image对象
+<pre><cord>
 if (_screenShot.AfterCapture == null)
 {
        _screenShot.AfterCapture += new EventHandler<WindowScreenCaptureEventArgs>(ScreenShot_AfterWindowCapture);
@@ -83,6 +101,7 @@ if (_screenShot.AfterCapture == null)
          _image = e.Image;
          this.Save(_image);
 }
+</code></pre>
 
 待改进地方
 
